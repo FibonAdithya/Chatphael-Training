@@ -141,7 +141,7 @@ def generate_quote(model, tokenizer, prompt="", max_length=50, temperature=0.8):
 
 
 if __name__ == "__main__":
-    quotes_file = "training/quotes.txt"
+    quotes_file = "quotes.txt"
     
     try:
         # Train model
