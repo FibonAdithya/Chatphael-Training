@@ -77,6 +77,8 @@ class GameService:
         session = GameSession.query.get(session_id)
         if not session or session.game_type != 'real_or_fake':
             return {'error': 'Invalid session'}
+        if session.ended_at:
+            return {'error': 'Game session already ended'}
 
         round_data = json.loads(session.current_round_data)
         is_correct = (answer == 'real') == round_data['is_real']
@@ -174,6 +176,8 @@ class GameService:
         session = GameSession.query.get(session_id)
         if not session or session.game_type != 'quote_completion':
             return {'error': 'Invalid session'}
+        if session.ended_at:
+            return {'error': 'Game session already ended'}
 
         round_data = json.loads(session.current_round_data)
         scoring = score_quote_completion(completion, round_data['quote_ending'])
@@ -279,6 +283,8 @@ class GameService:
         session = GameSession.query.get(session_id)
         if not session or session.game_type != 'mad_libs':
             return {'error': 'Invalid session'}
+        if session.ended_at:
+            return {'error': 'Game session already ended'}
 
         round_data = json.loads(session.current_round_data)
 
