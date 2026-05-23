@@ -20,12 +20,14 @@ def test_orthogonal_representations_give_cka_zero():
     assert linear_cka(X, Y) == pytest.approx(0.0, abs=1e-6)
 
 
-def test_linear_transform_preserves_cka():
+def test_orthogonal_transform_preserves_cka():
     rng = np.random.default_rng(1)
     X = rng.standard_normal((50, 8))
-    M = rng.standard_normal((8, 8))
-    Y = X @ M  # linear transform of X
-    # CKA is invariant to invertible linear transforms
+    # Generate orthogonal matrix via QR decomposition
+    M_random = rng.standard_normal((8, 8))
+    Q, _ = np.linalg.qr(M_random)  # Q is orthogonal
+    Y = X @ Q  # orthogonal transform of X
+    # CKA is invariant to orthogonal transforms
     assert linear_cka(X, Y) == pytest.approx(1.0, abs=1e-4)
 
 
@@ -43,3 +45,12 @@ def test_cka_matrix_diagonal_close_to_one_when_identical():
     states = {i: rng.standard_normal((20, 16)) for i in range(4)}
     mat = compute_layer_cka_matrix_from_states(states, states)
     np.testing.assert_allclose(np.diag(mat), 1.0, atol=1e-5)
+
+
+def test_independent_representations_give_low_cka():
+    """CKA should be < 0.5 for independent random matrices."""
+    rng = np.random.default_rng(4)
+    X = rng.standard_normal((50, 32))
+    Y = rng.standard_normal((50, 32))
+    # X and Y are independent, so CKA should be low
+    assert linear_cka(X, Y) < 0.5
