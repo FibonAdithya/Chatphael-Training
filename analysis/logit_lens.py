@@ -36,8 +36,7 @@ def collect_hidden_states(
         with torch.no_grad():
             for text in texts:
                 enc = tokenizer(text, return_tensors="pt")
-                input_ids = enc["input_ids"].to(model.device)
-                model(input_ids)
+                model(**{k: v.to(model.device) for k, v in enc.items()})
     finally:
         for h in hooks:
             h.remove()
@@ -55,7 +54,7 @@ class LogitLensAnalyzer:
         self.model = model
         self.tokenizer = tokenizer
 
-    def run(self, text: str) -> dict:
+    def run(self, text: str) -> dict[int | str, list[int]]:
         """
         Run logit lens on a single text.
         Returns {layer_idx: [token_id, ...], 'input_ids': [token_id, ...]}
@@ -87,7 +86,7 @@ class LogitLensAnalyzer:
 
         results: dict = {"input_ids": input_ids[0].cpu().tolist()}
         for layer_idx, hs in hidden_states.items():
-            logits = lm_head(ln(hs))        # [1, seq, vocab]
+            logits = lm_head(ln(hs.to(self.model.device)))        # [1, seq, vocab]
             preds = logits.argmax(dim=-1)[0].cpu().tolist()
             results[layer_idx] = preds
 
