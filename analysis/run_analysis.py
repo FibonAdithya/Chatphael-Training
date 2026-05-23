@@ -90,8 +90,8 @@ def main():
 
     # --- 2. Logit lens ---
     print(f"Running logit lens on: '{lens_quote[:60]}...'")
-    base_analyzer = LogitLensAnalyzer(base_model, base_tok)
-    ft_analyzer = LogitLensAnalyzer(ft_model, ft_tok)
+    base_analyzer = LogitLensAnalyzer(base_model, base_tok, layers_attr="model.layers")
+    ft_analyzer = LogitLensAnalyzer(ft_model, ft_tok, layers_attr="model.layers")
 
     base_lens = base_analyzer.run(lens_quote)
     ft_lens = ft_analyzer.run(lens_quote)
@@ -110,8 +110,8 @@ def main():
 
     # --- 3. CKA ---
     print("Computing CKA matrix (this may take a few minutes on CPU)...")
-    base_states = collect_hidden_states(base_model, base_tok, quotes)
-    ft_states   = collect_hidden_states(ft_model, ft_tok, quotes)
+    base_states = collect_hidden_states(base_model, base_tok, quotes, layers_attr="model.layers")
+    ft_states   = collect_hidden_states(ft_model, ft_tok, quotes, layers_attr="model.layers")
 
     cka_mat = compute_layer_cka_matrix_from_states(base_states, ft_states)
 

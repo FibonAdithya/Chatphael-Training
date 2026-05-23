@@ -40,13 +40,13 @@ def _make_model_tokenizer():
 
 def test_collect_hidden_states_returns_one_entry_per_layer():
     model, tok = _make_model_tokenizer()
-    states = collect_hidden_states(model, tok, ["hello"])
+    states = collect_hidden_states(model, tok, ["hello"], layers_attr="layers")
     assert set(states.keys()) == {0, 1, 2}
 
 
 def test_collect_hidden_states_shape():
     model, tok = _make_model_tokenizer()
-    states = collect_hidden_states(model, tok, ["hi"])
+    states = collect_hidden_states(model, tok, ["hi"], layers_attr="layers")
     for layer_idx, arr in states.items():
         assert arr.ndim == 2  # [n_tokens, hidden_dim]
         assert arr.shape[1] == 16
@@ -54,7 +54,7 @@ def test_collect_hidden_states_shape():
 
 def test_logit_lens_returns_predictions_per_layer():
     model, tok = _make_model_tokenizer()
-    analyzer = LogitLensAnalyzer(model, tok)
+    analyzer = LogitLensAnalyzer(model, tok, layers_attr="layers")
     result = analyzer.run("hello")
     assert "input_ids" in result
     for key in [0, 1, 2]:
